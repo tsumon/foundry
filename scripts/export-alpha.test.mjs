@@ -315,3 +315,31 @@ test('the real alpha manifest exports exactly its listed regular files', async (
     await rm(temporaryRoot, { recursive: true, force: true });
   }
 });
+
+test('exported markdown documents have no broken relative links', async () => {
+  const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
+  const manifest = join(repositoryRoot, 'scripts', 'alpha-files.txt');
+  const paths = (await readFile(manifest, 'utf8')).trim().split('\n');
+  const markdownPaths = paths.filter((entry) => entry.endsWith('.md'));
+  const broken = [];
+
+  for (const relativePath of markdownPaths) {
+    const absolutePath = join(repositoryRoot, ...relativePath.split('/'));
+    const contents = await readFile(absolutePath, 'utf8');
+    const withoutCodeBlocks = contents.replace(/```[\s\S]*?```/gu, '');
+    for (const match of withoutCodeBlocks.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/gu)) {
+      const rawTarget = match[1];
+      if (/^(?:https?:|mailto:|#)/u.test(rawTarget)) continue;
+      const targetPath = rawTarget.split('#', 1)[0];
+      if (!targetPath) continue;
+      const resolved = join(dirname(absolutePath), ...targetPath.split('/'));
+      try {
+        await stat(resolved);
+      } catch {
+        broken.push(`${relativePath} -> ${rawTarget}`);
+      }
+    }
+  }
+
+  assert.deepEqual(broken, [], `broken relative markdown links:\n${broken.join('\n')}`);
+});

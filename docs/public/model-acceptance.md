@@ -12,7 +12,7 @@ This stage prepares OpenAI and Kimi acceptance while keeping real sign-in, accou
 | D: one-call gate (local simulation) | One small coding request with fixed synthetic input per approval | Exact account, endpoint, model, input, deadline and attempt budget; no retry or fallback |
 | E: task acceptance (future) | One disposable repository through the existing workflow | Frozen role/model snapshots and all existing approvals; no source writes or deployment |
 
-Real-provider versions of B–D and all of E require further user confirmation and implementation review. This document is not authorization to perform them. Packaging, Windows support, external MCP execution and production deployment are outside this change. The executable simulation-gate design is in [Single-use acceptance gates](model-acceptance-gates.md).
+Real-provider versions of B–D and all of E require further user confirmation and implementation review. This document is not authorization to perform them. Packaging, Windows support, external MCP execution and production deployment are outside this change. The operator activation boundary is documented in [OpenAI subscription connection: operator entry](openai-operator-entry.md), and the single-use acceptance gate invariants are enforced by the automated tests in `cmd/foundry-acceptance/` and `internal/accounts/`.
 
 ## Provider choices and billing evidence
 
